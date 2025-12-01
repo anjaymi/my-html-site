@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCHRÖDINGER'S TERMINAL // V51.1_SAFE_MODE</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;900&family=Noto+Sans+SC:wght@500;700;900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VISUAL THEME SYSTEM --- */
+        :root {
+            --ef-bg-main: #080808;
+            --ef-bg-panel: #141414;
+            --ef-bg-panel-trans: rgba(10, 10, 10, 0.95);
+            --ef-text-primary: #FFFFFF;
+            --ef-text-secondary: #AAAAAA;
+            --ef-accent-yellow: #C9F03C; 
+            --ef-accent-text: #000000;
+            --ef-border-heavy: #333333;
+            --ef-border-light: #222222;
+            --ef-grid-deco: rgba(255,255,255,0.04);
+            --topo-filter: none;
+            --topo-opacity: 0.15;
+            --logo-bg: transparent;
+            --logo-text: #FFFFFF;
+            --logo-clip: none;
+            --logo-border-btm: 2px solid var(--ef-border-heavy);
+            --logo-pad-btm: 20px;
+            --font-ui: 'Rajdhani', 'Noto Sans SC', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            
+            --sidebar-width-expanded: 300px;
+            --sidebar-width-collapsed: 80px;
+            
+            --icon-color-dark: #000000;
+        }
+
+        [data-theme="light"] {
+            --ef-bg-main: #F2F3F5;
+            --ef-bg-panel: #FFFFFF;
+            --ef-bg-panel-trans: rgba(255, 255, 255, 0.98);
+            --ef-text-primary: #000000;
+            --ef-text-secondary: #555555;
+            --ef-accent-yellow: #F7D800;
+            --ef-accent-text: #000000;
+            --ef-border-heavy: #000000;
+            --ef-border-light: #CCCCCC;
+            --ef-grid-deco: rgba(0,0,0,0.05);
+            --topo-filter: invert(1) opacity(0.6); 
+            --topo-opacity: 0.08;
+            --logo-bg: #F7D800;
+            --logo-text: #000000;
+            --logo-clip: polygon(0 0, 100% 0, 100% 85%, 92% 100%, 0 100%);
+            --logo-border-btm: none;
+            --logo-pad-btm: 35px;
+            
+            --icon-color-light: #000000;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+
+        body { 
+            margin: 0; background: var(--ef-bg-main); color: var(--ef-text-primary); 
+            font-family: var(--font-ui); overflow: hidden; width: 100vw; height: 100vh; 
+            display: flex; letter-spacing: 0.5px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* LAYERS */
+        .bg-layer, .bg-topo, .bg-deco { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .bg-layer { z-index: 0; background-image: linear-gradient(var(--ef-grid-deco) 1px, transparent 1px), linear-gradient(90deg, var(--ef-grid-deco) 1px, transparent 1px); background-size: 40px 40px; }
+        .bg-topo { z-index: 0; opacity: var(--topo-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5' opacity='0.6'%3E%3Cpath d='M0,400 Q200,300 400,400 T800,400' /%3E%3Cpath d='M0,350 Q200,250 400,350 T800,350' /%3E%3Cpath d='M0,450 Q200,350 400,450 T800,450' /%3E%3Cpath d='M50,400 Q250,300 450,400 T850,400' /%3E%3Cpath d='M-50,400 Q150,300 350,400 T750,400' /%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath d='M0 0 C 200 100, 600 100, 800 0 M0 800 C 200 700, 600 700, 800 800' /%3E%3Cpath d='M100 100 Q 400 200, 700 100 M100 700 Q 400 600, 700 700' /%3E%3Cpath d='M300 300 Q 400 400, 500 300 M300 500 Q 400 400, 500 500' /%3E%3Ccircle cx='400' cy='400' r='50' /%3E%3Ccircle cx='400' cy='400' r='100' /%3E%3Ccircle cx='200' cy='200' r='80' /%3E%3Ccircle cx='600' cy='600' r='120' /%3E%3C/g%3E%3C/svg%3E"); background-size: 600px 600px; filter: blur(1px) var(--topo-filter); transition: filter 0.3s, opacity 0.3s; }
+        .bg-deco { z-index: 0; opacity: 0.3; background: repeating-linear-gradient(45deg, transparent, transparent 10px, var(--ef-grid-deco) 10px, var(--ef-grid-deco) 20px); }
+
+        /* --- SIDEBAR - TERMINUS/COLLAPSIBLE STYLE --- */
+        .sidebar { 
+            width: var(--sidebar-width-expanded); 
+            background: var(--ef-bg-panel-trans); 
+            border-right: 2px solid var(--ef-border-heavy); 
+            display: flex; flex-direction: column; 
+            position: relative; z-index: 2000; 
+            backdrop-filter: blur(10px); 
+            transition: width 0.3s ease-in-out, background 0.3s;
+        }
+        .sidebar.collapsed {
+            width: var(--sidebar-width-collapsed);
+        }
+        
+        /* Logo Area - High Contrast */
+        .logo-area { 
+            padding: 30px 25px 20px 25px; 
+            border-bottom: 2px solid var(--ef-border-heavy); 
+            background: var(--ef-bg-main);
+            position: relative; 
+            color: var(--logo-text); 
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 90% 100%, 0 100%);
+            margin-bottom: 0;
+            height: 120px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .app-title { font-size: 28px; font-weight: 900; line-height: 0.9; text-transform: uppercase; font-style: italic; letter-spacing: -1px; }
+        .app-sub { font-size: 11px; margin-top: 8px; font-family: var(--font-code); font-weight: 700; opacity: 0.8; }
+        .sidebar.collapsed .app-title, .sidebar.collapsed .app-sub { opacity: 0; transition: opacity 0.1s; }
+
+        /* Project List / Menu */
+        .menu-group { 
+            padding: 5px 25px; font-size: 11px; color: var(--ef-text-secondary); 
+            font-weight: 800; letter-spacing: 1px; text-transform: uppercase; 
+            margin-bottom: 5px; 
+            transition: opacity 0.3s;
+        }
+        .sidebar.collapsed .menu-group { opacity: 0; padding: 5px 0; }
+        
+        #project-list { 
+            flex: 1; overflow-y: auto; 
+            padding-bottom: 10px;
+        }
+        
+        /* ICON MENU ITEMS */
+        .proj-item { 
+            padding: 15px 25px; cursor: pointer; color: var(--ef-text-secondary); 
+            transition: all 0.2s; display: flex; align-items: center; 
+            position: relative; border-left: 0px solid transparent; pointer-events: auto;
+            overflow: hidden;
+            width: var(--sidebar-width-expanded);
+        }
+        
+        /* Highlight New Project */
+        #new-project-item {
+            color: var(--ef-accent-yellow);
+            font-weight: 900;
+        }
+        #new-project-item .proj-icon {
+            color: var(--ef-accent-yellow);
+        }
+        
+        /* AI Icon Style */
+        .ai-icon-text {
+            font-size: 16px;
+            font-weight: 900;
+            color: currentColor;
+            font-family: var(--font-ui);
+            line-height: 1;
+        }
+
+        .proj-icon {
+            width: 30px; height: 30px; margin-right: 20px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        /* ICON STYLING: Bigger and bolder */
+        .proj-icon svg { 
+            stroke: currentColor; 
+            width: 24px; 
+            height: 24px;
+            stroke-width: 3;
+        }
+        
+        /* COLLAPSED ICON STYLING */
+        .sidebar.collapsed .proj-item { 
+            width: var(--sidebar-width-collapsed); 
+            padding: 15px 0; 
+            justify-content: center;
+        }
+        .sidebar.collapsed .proj-info { 
+            display: none;
+        }
+        .sidebar.collapsed .proj-icon { margin: 0; }
+        
+        .sidebar.collapsed .proj-icon {
+            color: var(--icon-color-dark);
+            background: transparent;
+            width: 32px;
+            height: 32px;
+            margin: 0;
+            padding: 4px;
+        }
+        .sidebar.collapsed .ai-icon-text {
+             font-size: 14px;
+        }
+
+        /* Hover/Active States */
+        [data-theme="dark"] .proj-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        [data-theme="dark"] .proj-item.active { 
+            background: #222; 
+            border-left: 4px solid var(--ef-accent-yellow); 
+            padding-left: 21px; 
+            color: var(--ef-accent-yellow); 
+        }
+        [data-theme="dark"] .proj-item.active .proj-sub {
+             color: var(--ef-text-secondary);
+        }
+        
+        [data-theme="dark"] .sidebar.collapsed .proj-item.active {
+            padding-left: 0;
+            border-left: none;
+            background: #EEEEEE;
+            border-right: 4px solid var(--ef-accent-yellow);
+        }
+        [data-theme="dark"] .sidebar.collapsed .proj-item.active .proj-icon {
+             background: #EEEEEE; 
+             color: var(--icon-color-dark);
+        }
+        [data-theme="dark"] .sidebar.collapsed .proj-item:hover .proj-icon {
+            color: var(--icon-color-dark);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+
+        /* Controls Area */
+        .sidebar-controls { 
+            padding: 20px 25px; 
+            border-top: 2px solid var(--ef-border-heavy); 
+            display: flex; flex-direction: column; gap: 10px; 
+            background: var(--ef-bg-panel); 
+            position: relative;
+        }
+        .sidebar.collapsed .sidebar-controls { padding: 10px 0; align-items: center; }
+
+        /* Collapsed Button Styling */
+        .sidebar.collapsed .btn { 
+            width: 50px; 
+            height: 50px; 
+            padding: 0; 
+            font-size: 0;
+            display: flex; align-items: center; justify-content: center;
+            border-width: 1px;
+        }
+        .sidebar.collapsed .btn-icon-wrapper svg { stroke-width: 3; width: 20px; height: 20px; }
+        .sidebar.collapsed .row { display: none; }
+
+        /* General Button Style */
+        .btn-icon-wrapper { 
+            display: block; 
+            width: 20px; height: 20px; 
+            stroke: currentColor; 
+        }
+        .btn-icon-wrapper svg { width: 100%; height: 100%; stroke-width: 2; fill: none; }
+        .btn { 
+            background: transparent; border: 2px solid var(--ef-border-heavy); 
+            color: var(--ef-text-primary); padding: 10px; font-family: var(--font-ui); 
+            font-weight: 800; font-size: 12px; cursor: pointer; text-align: center; 
+            transition: 0.2s; 
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); 
+        }
+        .btn:hover { background: var(--ef-border-heavy); color: var(--ef-bg-main); }
+        .btn.primary { background: var(--ef-accent-yellow); border-color: var(--ef-border-heavy); color: var(--ef-accent-text); }
+        .btn.primary:hover { background: var(--ef-text-primary); color: var(--ef-bg-main); }
+        .btn.danger { border-color: #FF3D00; color: #FF3D00; }
+        .btn.danger:hover { background: #FF3D00; color: #fff; }
+        .row { display: flex; gap: 5px; }
+
+        /* --- STAGE & NODES --- */
+        .stage { flex: 1; position: relative; z-index: 10; cursor: grab; }
+        .stage:active { cursor: grabbing; }
+        .layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
+        .cable-line { stroke: var(--ef-border-heavy); stroke-width: 2; fill: none; transition: stroke 0.3s; }
+        .cable-connector { fill: var(--ef-accent-yellow); }
+        .node { position: absolute; pointer-events: auto; cursor: grab; user-select: none; touch-action: none; }
+        
+        /* Normal Node */
+        .node.normal { width: 260px; background: #FFFFFF; border: 2px solid var(--ef-border-heavy); filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15)); }
+        .node.normal::before { content: ''; position: absolute; top: -2px; left: -2px; width: calc(100% + 4px); height: 4px; background: var(--node-color, #888); z-index: 2; }
+        .n-head { padding: 10px 15px; background: #111; color: #fff; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ef-border-heavy); position: relative; overflow: hidden; margin-top: 2px; }
+        .n-type { font-weight: 900; font-size: 14px; color: var(--node-color); text-transform: uppercase; z-index: 2; text-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .n-input { width: 100%; background: transparent; border: none; color: #000; font-family: var(--font-code); font-size: 14px; font-weight: 800; resize: none; overflow: hidden; position: relative; z-index: 10; pointer-events: auto; cursor: text; }
+        .n-input:focus { outline: none; border-bottom: 2px solid var(--ef-accent-yellow); background: rgba(0,0,0,0.05); }
+
+        /* Root Node - New Blocked Design */
+        .node.root { 
+            width: 480px;
+            height: 340px; 
+            background: var(--ef-bg-panel); 
+            border: 2px solid var(--ef-border-heavy); 
+            display: grid; 
+            grid-template-rows: 100px 1fr;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.3)); 
+        }
+        
+        /* Top Info Section */
+        .card-info-top { 
+            padding: 20px 30px 15px; 
+            border-bottom: 2px solid var(--ef-border-heavy);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-title-group { 
+            display: flex; 
+            align-items: center;
+        }
+        .rank-badge { 
+            background: var(--ef-accent-yellow); 
+            color: var(--ef-accent-text); 
+            font-weight: 900; 
+            font-size: 11px; 
+            padding: 4px 10px; 
+            width: fit-content; 
+            clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); 
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .card-title-input { 
+            background: transparent; 
+            border: none; 
+            color: var(--ef-text-primary); 
+            font-family: var(--font-ui); 
+            font-size: 28px; 
+            font-weight: 800; 
+            width: 100%; 
+            padding-bottom: 5px; 
+            pointer-events: auto; 
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+        .card-title-input:focus { 
+            outline: none; 
+            background: rgba(255,255,255,0.05);
+            padding: 5px;
+        }
+        .card-id-label {
+            font-family: var(--font-code);
+            font-size: 10px;
+            color: var(--ef-text-secondary);
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* Bottom Tags Section */
+        .tag-container-wrapper {
+             padding: 15px 30px 20px 30px;
+             overflow: hidden;
+             display: flex;
+             flex-direction: column;
+             flex: 1;
+        }
+        .tag-container-label {
+            font-size: 11px;
+            color: var(--ef-text-secondary);
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--ef-border-light);
+            padding-bottom: 5px;
+        }
+        .tag-container { 
+            flex: 1; 
+            display: flex; 
+            flex-wrap: wrap; 
+            align-content: flex-start; 
+            gap: 10px; 
+            overflow-y: auto; 
+        }
+        .ak-tag { 
+            background: var(--ef-bg-panel); 
+            border: 1px solid var(--ef-border-heavy); 
+            padding: 6px 10px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            color: var(--ef-text-primary);
+            display: flex; 
+            align-items: center; 
+            clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+            transition: all 0.2s;
+        }
+        .ak-tag:hover {
+            background: var(--ef-border-heavy);
+        }
+        .ak-tag span.tag-label { 
+            margin-right: 8px; 
+            font-weight: 900; 
+            font-family: var(--font-code);
+            padding-right: 8px;
+            border-right: 1px solid var(--ef-border-heavy);
+            opacity: 0.8;
+        }
+        [data-theme="light"] .ak-tag { background: #F8F8F8; color: #000; }
+        [data-theme="light"] .ak-tag span.tag-label { color: #555; }
+
+
+        /* Node Type Colors */
+        .type-HAIR { --node-color: #A086C5; } .type-WEAPON { --node-color: #FF5252; } .type-OUTFIT { --node-color: #00E5FF; } .type-FACTION { --node-color: #FFAB00; } .type-DATA { --node-color: #B0BEC5; }
+        .type-EYES { --node-color: #00E5FF; } .type-TRAIT { --node-color: #C9F03C; } .type-PSYCH { --node-color: #FF5252; }
+
+
+        /* MODALS (Unchanged) */
+        .modal-mask { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 3000; display: none; justify-content: center; align-items: center; }
+        .modal { width: 550px; background: var(--ef-bg-panel); border: 2px solid var(--ef-accent-yellow); padding: 30px; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        .loading-bar { height: 2px; width: 0%; background: var(--ef-accent-yellow); transition: width 0.3s; margin-top: 10px; }
+        #ctx-menu { position: fixed; display: none; background: var(--ef-bg-panel-trans); border: 2px solid var(--ef-accent-yellow); z-index: 4000; min-width: 200px; backdrop-filter: blur(10px); }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--ef-accent-yellow); border: 2px solid var(--ef-border-heavy); color: var(--ef-accent-text); padding: 10px 25px; font-weight: 900; z-index: 5000; pointer-events: none; animation: fadeUp 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* --- MOBILE & GYROSCOPE ADAPTATION START --- */
+        .sidebar-toggle-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 5000; /* CRITICAL FIX: Higher Z-Index */
+            width: 40px;
+            height: 40px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: var(--ef-accent-yellow);
+            border: 2px solid var(--ef-border-heavy);
+            color: var(--ef-accent-text);
+            cursor: pointer;
+            clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+            pointer-events: auto;
+        }
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1999;
+            display: none;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .sidebar-overlay.visible {
+            display: block;
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .gyro-indicator {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            z-index: 5000;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-family: var(--font-code);
+            border-radius: 4px;
+            display: none;
+        }
+
+        @media screen and (min-width: 769px) {
+            .sidebar-toggle-btn { 
+                display: flex;
+                left: calc(var(--sidebar-width-expanded) + 15px);
+                transition: left 0.3s ease-in-out;
+            }
+            .sidebar.collapsed ~ .sidebar-toggle-btn {
+                 left: calc(var(--sidebar-width-collapsed) + 15px);
+            }
+        }
+        
+        @media screen and (max-width: 768px) {
+            .sidebar-toggle-btn { display: flex; } /* Ensure it's always visible on mobile */
+            
+            body { overflow: auto; flex-direction: column; }
+            .bg-layer, .bg-topo, .bg-deco { position: fixed; }
+            .stage { flex: 1; width: 100%; height: 100vh; }
+            
+            .sidebar { 
+                width: 80vw; 
+                position: fixed; 
+                height: 100vh; 
+                left: -80vw;
+                transition: left 0.3s ease-out;
+                box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+                border-right: none;
+                clip-path: none;
+            }
+            .sidebar.open { left: 0; }
+            
+            .node.normal { width: 200px; }
+            /* Mobile Root Node adaptation */
+            .node.root { 
+                width: 90vw; 
+                height: auto; 
+                grid-template-rows: auto 1fr;
+                padding-bottom: 10px;
+            }
+            .card-info-top { padding: 15px; }
+            .tag-container-wrapper { padding: 10px 15px 15px; }
+            .card-title-input { font-size: 20px; }
+            .rank-badge { margin-right: 10px; }
+
+            /* Undo collapsed styles on mobile */
+            .sidebar.collapsed .proj-info, .sidebar.collapsed .proj-index { display: block; } 
+            .sidebar.collapsed .proj-item { width: 100%; padding: 15px 25px; justify-content: flex-start; }
+            .sidebar.collapsed .proj-icon { margin-right: 20px; color: var(--ef-text-primary) !important; background: transparent !important; }
+            .sidebar.collapsed .sidebar-controls { padding: 20px 25px; align-items: stretch; }
+            .sidebar.collapsed .btn { width: auto; height: auto; padding: 10px; font-size: 12px; }
+            .sidebar.collapsed .row { display: flex; }
+            .sidebar.collapsed .menu-group { opacity: 1; padding: 5px 25px; }
+        }
+
+        @media screen and (orientation: landscape) and (max-width: 900px) {
+            .sidebar { width: 50vw; left: -50vw; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-toggle-btn" onclick="app.isMobile ? app.toggleSidebar() : app.toggleCollapse()">
+        <svg id="sidebar-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </div>
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="app.isMobile ? app.toggleSidebar() : app.toggleCollapse()"></div>
+    
+    <div class="gyro-indicator" id="gyro-indicator">ALPHA: 0</div>
+
+    <div id="toast-container"></div>
+    <div class="bg-layer"></div>
+    <div class="bg-topo"></div>
+    <div class="bg-deco"></div>
+
+    <input type="file" id="json-import" style="display:none" accept=".json" onchange="app.handleImport(this)">
+
+    <div class="sidebar" id="sidebar-panel">
+        <div class="logo-area">
+            <div class="app-title" data-i18n="app_title">SCHRÖDINGER'S<br>MIND MAP</div>
+            <div class="app-sub" data-i18n="app_sub">VER 51.1 // CORE</div>
+        </div>
+
+        <div id="project-list">
+            <div class="proj-item" id="new-project-item" onclick="app.newProject()">
+                <div class="proj-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+                <div class="proj-info">
+                    <div class="proj-name" data-i18n="btn_new">+ NEW PROJECT</div>
+                </div>
+            </div>
+            <div class="proj-item" onclick="app.openGenModal()">
+                <div class="proj-icon"><span class="ai-icon-text">AI</span></div>
+                <div class="proj-info">
+                    <div class="proj-name" data-i18n="btn_ai">AI GENERATE</div>
+                </div>
+            </div>
+            
+            <div class="menu-group" data-i18n="menu_ops">/// PROJECTS</div>
+            <div id="project-list-dynamic" style="overflow-y:auto; flex:1;"></div>
+        </div>
+
+        <div class="sidebar-controls" style="margin-top:auto;">
+            <div class="btn" onclick="app.exportData()">
+                <span class="btn-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+                <span data-i18n="btn_export">EXPORT</span>
+            </div>
+            <div class="btn" onclick="document.getElementById('json-import').click()">
+                <span class="btn-icon-wrapper"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5 5-5-5M12 13V3"/></svg></span>
+                <span data-i18n="btn_import">IMPORT</span>
+            </div>
+            <div class="btn" onclick="app.openSettings()">
+                <span class="btn-icon-wrapper"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0 .33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H12V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V12h.09a1.65 1.65 0 0 0 1.51 1z"/></svg></span>
+                <span data-i18n="btn_config">SYSTEM CONFIG</span>
+            </div>
+            
+            <div class="row">
+                <div class="btn" style="flex:1" onclick="app.toggleTheme()" id="theme-btn">THEME</div>
+                <div class="btn" style="flex:1" onclick="app.toggleLanguage()" id="lang-btn">LANG</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stage" id="stage">
+        <div class="layer" id="layer-cables"></div>
+        <div class="layer" id="layer-nodes"></div>
+    </div>
+
+    <div id="modal-settings" class="modal-mask">
+        <div class="modal">
+            <div class="modal-close btn" style="position:absolute; top:10px; right:10px; width:30px; padding:5px; border:none;" onclick="app.closeModals()">×</div>
+            <div class="m-title" data-i18n="modal_conn">CONNECTION SETTINGS</div>
+            <div style="font-size:10px;color:#888;margin-bottom:5px;">PROVIDER</div>
+            <select id="cfg-provider" class="m-input" onchange="app.updatePreset()">
+                <option value="openai">OpenAI</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="volcengine">Volcengine (火山引擎)</option>
+                <option value="google">Google Gemini</option>
+                <option value="custom">Custom</option>
+            </select>
+            <div style="font-size:10px;color:#888;margin-bottom:5px;">ENDPOINT URL</div><input id="cfg-url" class="m-input" type="text" placeholder="https://api.example.com/v1/chat/completions">
+            <div style="font-size:10px;color:#888;margin-bottom:5px;">API KEY</div><input id="cfg-key" class="m-input" type="password" placeholder="sk-...">
+            <div style="font-size:10px;color:#888;margin-bottom:5px;">MODEL NAME (Note: Vision requires compatible model like gpt-4o/gemini-1.5)</div>
+            <div class="row"><input id="cfg-model" class="m-input" style="margin:0; flex:2" placeholder="e.g., gpt-4o or ep-xxxx"><div class="btn" style="flex:1" onclick="app.fetchModels()" data-i18n="btn_detect">DETECT</div></div>
+            <select id="cfg-model-select" class="m-input" onchange="document.getElementById('cfg-model').value=this.value" style="margin-top:10px;"><option disabled selected>Select Model...</option></select>
+            <div class="btn primary" onclick="app.saveConfig()" style="margin-top:25px;" data-i18n="btn_save_cfg">SAVE CONFIGURATION</div>
+        </div>
+    </div>
+
+    <div id="modal-gen" class="modal-mask">
+        <div class="modal">
+            <div class="modal-close btn" style="position:absolute; top:10px; right:10px; width:30px; padding:5px; border:none;" onclick="app.closeModals()">×</div>
+            <div class="m-title" data-i18n="modal_ai">AI GENERATION</div>
+            
+            <div class="gen-toolbar">
+                <div class="m-label" style="margin:0;" data-i18n="gen_prompt_label">CHARACTER DESCRIPTION</div>
+            </div>
+            
+            <textarea id="gen-prompt" class="m-input" style="height:150px; resize:none;" placeholder="E.g., A silent vanguard from Iberia, uses a rapid-fire crossbow..."></textarea>
+            <div class="btn primary" onclick="app.runTextGen()" data-i18n="btn_start_gen">INITIALIZE GENERATION</div>
+        </div>
+    </div>
+
+    <div id="modal-assist" class="modal-mask">
+        <div class="modal">
+            <div class="modal-close btn" style="position:absolute; top:10px; right:10px; width:30px; padding:5px; border:none;" onclick="app.closeModals()">×</div>
+            <div class="m-title"><span style="opacity:0.5" data-i18n="assist_title_prefix">NEURAL LINK</span><span id="assist-type-display" style="color:var(--ef-accent-yellow); margin-left:5px;"></span></div>
+            <div class="m-label" data-i18n="assist_prompt_label">DIRECTIVE / 指令输入</div>
+            <div style="font-size:10px; color:#666; margin-bottom:5px; font-family:var(--font-code);">CONTEXT LOCKED: <span id="assist-context-lock">...</span></div>
+            <input id="assist-prompt" class="m-input" type="text" placeholder="E.g., Cyberpunk style, Long messy hair...">
+            <div class="btn primary" onclick="app.runAssistGen()" data-i18n="btn_execute">EXECUTE PROTOCOL</div>
+            <div class="loading-bar" id="assist-loader"></div>
+            <div class="m-label" style="margin-top:20px;" data-i18n="assist_result_label">CALCULATION RESULTS</div>
+            <div class="assist-list" id="assist-results"></div>
+        </div>
+    </div>
+
+    <div id="modal-confirm" class="modal-mask">
+        <div class="modal" style="width: 400px; text-align:center;">
+            <div class="m-title" style="color:#FF3D00; justify-content:center; display:flex;">WARNING // 警告</div>
+            <div id="confirm-msg" style="margin: 20px 0; font-weight:700; color:var(--ef-text-primary);">IRREVERSIBLE OPERATION. CONFIRM?</div>
+            <div class="row">
+                <div class="btn" style="flex:1" onclick="app.closeModals()">CANCEL</div>
+                <div class="btn danger" style="flex:1" onclick="app.executeAction()">CONFIRM</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ctx-menu"></div>
+
+    <script>
+        const I18N = {
+            en: { 
+                app_title: "SCHRÖDINGER'S<br>MIND MAP", app_sub: "VER 0.2 // DEV EDITION",
+                menu_ops: "/// PROJECTS", 
+                btn_new: "+ NEW PROJECT", btn_ai: "AI GENERATE", btn_export: "EXPORT", btn_import: "IMPORT", btn_config: "SYSTEM CONFIG", btn_delete: "DELETE PROJECT", 
+                lang_label: "LANG: EN", modal_visual: "VISUAL MODULE // 视觉模块", upload_text: "CLICK TO UPLOAD FILE", btn_remove: "REMOVE", btn_confirm: "CONFIRM", 
+                modal_conn: "CONNECTION // 连接设置", btn_detect: "DETECT", btn_save_cfg: "SAVE CONFIGURATION", 
+                modal_ai: "AI GENERATION // 智能生成", gen_prompt_label: "CHARACTER DESCRIPTION", btn_start_gen: "INITIALIZE GENERATION", 
+                new_char_name: "NEW_SUBJECT", rank_subject: "SUBJECT", no_signal: "NO SIGNAL", upload_change: "CHANGE", 
+                ctx_connect: "🔗 CONNECT NODE", ctx_expand: "🧠 AI EXPAND", ctx_delete: "❌ DELETE NODE", ctx_add_node: "+ DATA NODE", 
+                toast_select_target: "SELECT TARGET NODE", toast_api_error: "ERROR: API configuration missing.", 
+                assist_prompt_label: "DIRECTIVE", toast_new: "NEW PROJECT INITIALIZED // 项目已建立", 
+                msg_delete: "PERMANENTLY DELETE CURRENT PROJECT?", toast_deleted: "PROJECT DELETED // 项目已移除",
+                assist_title_prefix: "NEURAL LINK", btn_execute: "EXECUTE PROTOCOL", assist_result_label: "CALCULATION RESULTS", assist_waiting: "WAITING FOR INPUT...",
+                btn_scan_img: "SCAN IMAGE", ctx_image: "📷 IMAGE", btn_collapse: "COLLAPSE"
+            },
+            zh: { 
+                app_title: "薛定喵的<br>脑图系统", app_sub: "版本 0.2 // 开发版",
+                menu_ops: "/// 项目列表", 
+                btn_new: "+ 新建项目", btn_ai: "AI 智能生成", btn_export: "导出数据", btn_import: "导入数据", btn_config: "系统设置", btn_delete: "删除当前项目", 
+                lang_label: "语言: 中文", modal_visual: "视觉模块 // VISUAL MODULE", upload_text: "点击上传图像文件", btn_remove: "移除图像", btn_confirm: "确认操作", 
+                modal_conn: "连接设置 // CONNECTION", btn_detect: "检测模型", btn_save_cfg: "保存配置", 
+                modal_ai: "智能生成 // AI GENERATION", gen_prompt_label: "角色描述 / CHARACTER DESCRIPTION", btn_start_gen: "启动生成程序", 
+                new_char_name: "新目标代号", rank_subject: "目标对象", no_signal: "无信号", upload_change: "更换图片", 
+                ctx_connect: "🔗 连接节点", ctx_expand: "🧠 AI 扩展思维", ctx_delete: "❌ 删除节点", ctx_add_node: "+ 添加数据节点", 
+                toast_select_target: "请选择目标节点", toast_api_error: "错误：API 配置缺失，请检查设置！", 
+                assist_prompt_label: "指令输入 / DIRECTIVE", toast_new: "项目已建立 // NEW PROJECT INITIALIZED", 
+                msg_delete: "确认永久删除当前项目吗？", toast_deleted: "项目已移除 // PROJECT DELETED",
+                assist_title_prefix: "NEURAL LINK // 神经连接", btn_execute: "执行协议 // EXECUTE PROTOCOL", assist_result_label: "计算结果 // CALCULATION RESULTS", assist_waiting: "等待指令输入... // WAITING FOR INPUT...",
+                btn_scan_img: "扫描图像 / SCAN IMAGE", ctx_image: "📷 添加图像 / IMAGE", btn_collapse: "收起"
+            }
+        };
+
+        const CONFIG = { tags: { HAIR: '发型', WEAPON: '武器', OUTFIT: '服装', EYES: '瞳孔', TRAIT: '特征', FACTION: '阵营', DATA: '数据', PSYCH: '性格' } };
+        const PROVIDERS = { 
+            openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o" }, 
+            deepseek: { url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat" }, 
+            volcengine: { url: "https://ark.cn-beijing.volces.com/api/v3/chat/completions", model: "ep-20250215..." },
+            google: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-1.5-flash" }, 
+            custom: { url: "", model: "" } 
+        };
+
+        let saveTimer = null; 
+
+        const app = {
+            data: { projects: [], curPid: null, nodes: [], cables: [] },
+            view: { x: 0, y: 0, zoom: 1, isMobile: false, isSidebarOpen: false, isCollapsed: false }, 
+            state: { 
+                dragId: null, pan: false, lx:0, ly:0, 
+                assistNid:null, connectSrc:null, 
+                pendingAction: null,
+                touch: { startDist: -1, lastScale: 1, pointers: [] },
+                orientation: { alpha: 0, beta: 0, gamma: 0, active: false }
+            },
+            config: { url: '', key: '', model: '', lang: 'en', theme: 'dark' },
+
+            init() {
+                try {
+                    this.load();
+                    this.view.isMobile = window.matchMedia("only screen and (max-width: 768px)").matches;
+                    
+                    if(!this.data.projects || this.data.projects.length===0) this.newProject();
+                    this.updatePreset();
+                    this.applyLanguage(this.config.lang || 'en');
+                    this.applyTheme(this.config.theme || 'dark');
+                    this.setupEvents();
+                    this.setupOrientation();
+                    this.loop();
+                    this.render();
+                } catch(e) {
+                    console.error("CRITICAL INIT ERROR:", e);
+                    alert("检测到数据损坏，正在重置... / Data corrupted, resetting...");
+                    localStorage.clear();
+                    location.reload();
+                }
+            },
+            
+            vibrate(duration = 50) {
+                if (navigator.vibrate) {
+                    navigator.vibrate(duration);
+                }
+            },
+
+            toggleSidebar() {
+                this.view.isSidebarOpen = !this.view.isSidebarOpen;
+                document.getElementById('sidebar-panel').classList.toggle('open', this.view.isSidebarOpen);
+                document.getElementById('sidebar-overlay').classList.toggle('visible', this.view.isSidebarOpen);
+            },
+            
+            toggleCollapse() {
+                this.view.isCollapsed = !this.view.isCollapsed;
+                document.getElementById('sidebar-panel').classList.toggle('collapsed', this.view.isCollapsed);
+                this.render();
+            },
+
+            setupOrientation() {
+                if (window.DeviceOrientationEvent && this.view.isMobile) {
+                    window.addEventListener('deviceorientation', (event) => {
+                        this.state.orientation.active = true;
+                        this.state.orientation.alpha = event.alpha;
+                        this.state.orientation.beta = event.beta;
+                        this.state.orientation.gamma = event.gamma;
+                        
+                        const indicator = document.getElementById('gyro-indicator');
+                        indicator.style.display = 'block';
+                        indicator.innerText = `A: ${event.alpha.toFixed(1)}° | B: ${event.beta.toFixed(1)}° | G: ${event.gamma.toFixed(1)}°`;
+
+                        const factor = 0.5; 
+                        this.view.x = -event.gamma * factor * 10;
+                        this.view.y = event.beta * factor * 10;
+                        this.render();
+
+                    }, true);
+                }
+            },
+
+            toggleTheme() { const newTheme = this.config.theme === 'light' ? 'dark' : 'light'; this.applyTheme(newTheme); },
+            applyTheme(t) { this.config.theme = t; document.body.setAttribute('data-theme', t); document.getElementById('theme-btn').innerText = `THEME: ${t.toUpperCase()}`; this.save(); this.render(); },
+            toggleLanguage() { const newLang = this.config.lang === 'en' ? 'zh' : 'en'; this.applyLanguage(newLang); },
+            applyLanguage(lang) { this.config.lang = lang; document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if(I18N[lang][key]) el.innerHTML = I18N[lang][key]; }); document.getElementById('lang-btn').innerText = I18N[lang]['lang_label']; this.save(); this.render(); },
+            t(key) { return (I18N[this.config.lang] && I18N[this.config.lang][key]) ? I18N[this.config.lang][key] : key; },
+
+            newProject() { const pid = 'PRJ_'+Date.now(); this.data.projects.push({ id: pid, name: this.t('new_char_name') }); this.data.curPid = pid; this.data.nodes = [{ id: 1, type: 'root', x: 400, y: 300, text: this.t('new_char_name') }]; this.data.cables = []; this.save(); this.render(); this.showToast(this.t('toast_new')); },
+            switchProject(pid) { this.save(); this.data.curPid = pid; const saved = localStorage.getItem('ak_data_'+pid); if(saved) { const d = JSON.parse(saved); this.data.nodes=d.nodes; this.data.cables=d.cables; } this.view = { x: 0, y: 0, zoom: 1, isMobile: this.view.isMobile, isSidebarOpen: false, isCollapsed: this.view.isCollapsed }; this.render(); },
+            requestDeleteProject() { this.state.pendingAction = () => this.deleteProject(); document.getElementById('confirm-msg').innerText = this.t('msg_delete'); document.getElementById('modal-confirm').style.display = 'flex'; },
+            executeAction() { if(this.state.pendingAction) this.state.pendingAction(); this.closeModals(); },
+            deleteProject() { const deadPid = this.data.curPid; this.data.projects = this.data.projects.filter(p => p.id !== deadPid); localStorage.removeItem('ak_data_' + deadPid); localStorage.setItem('ak_projects', JSON.stringify(this.data.projects)); this.data.curPid = null; if(this.data.projects.length > 0) { this.switchProject(this.data.projects[0].id); } else { this.newProject(); } this.showToast(this.t('toast_deleted')); },
+            
+            // FIX 1: Implement Debounce Save
+            save(delay = 500) { 
+                if(!this.data.curPid) return; 
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(() => {
+                    const root = this.data.nodes.find(n=>n.type==='root'); 
+                    if(root) { 
+                        const p = this.data.projects.find(x=>x.id===this.data.curPid); 
+                        if(p) p.name=root.text; 
+                    } 
+                    localStorage.setItem('ak_projects', JSON.stringify(this.data.projects)); 
+                    localStorage.setItem('ak_data_'+this.data.curPid, JSON.stringify({nodes:this.data.nodes, cables:this.data.cables})); 
+                    localStorage.setItem('ak_config', JSON.stringify(this.config)); 
+                }, delay);
+            },
+            
+            load() { 
+                try {
+                    const p = localStorage.getItem('ak_projects'); const c = localStorage.getItem('ak_config'); 
+                    if(p) this.data.projects = JSON.parse(p); 
+                    if(c) this.config = JSON.parse(c); 
+                    if(this.data.projects.length) this.switchProject(this.data.projects[0].id); 
+                } catch(e) {
+                    console.error("Load failed", e);
+                    throw e;
+                }
+            },
+            
+            validateAIConfig() { if (!this.config.url || !this.config.key || !this.config.model) { this.showToast(this.t('toast_api_error')); return false; } return true; },
+            openSettings() { document.getElementById('modal-settings').style.display='flex'; document.getElementById('cfg-key').value=this.config.key; },
+            updatePreset() { const p=PROVIDERS[document.getElementById('cfg-provider').value]; document.getElementById('cfg-url').value=p.url; if(p.model) document.getElementById('cfg-model').value=p.model; },
+            saveConfig() { this.config.url=document.getElementById('cfg-url').value; this.config.key=document.getElementById('cfg-key').value; this.config.model=document.getElementById('cfg-model').value; this.closeModals(); this.save(0); }, 
+            async fetchModels() { const k=document.getElementById('cfg-key').value, u=document.getElementById('cfg-url').value; if(!k) return alert('NO KEY'); try { let url = u.replace(/\/chat\/completions\/?$/, '') + '/models'; let res = await fetch(url, {headers:{'Authorization':`Bearer ${k}`}}); if(!res.ok) { url = u.replace(/\/v1\/chat\/completions\/?$/, '') + '/v1/models'; res = await fetch(url, {headers:{'Authorization':`Bearer ${k}`}}); } if(!res.ok) throw new Error(res.status); const d = await res.json(); const s = document.getElementById('cfg-model-select'); s.innerHTML='<option disabled selected>Select...</option>'; d.data.forEach(m => { const o=document.createElement('option'); o.value=m.id; o.innerText=m.id; s.appendChild(o); }); alert(`FOUND ${d.data.length} MODELS`); } catch(e) { alert("FETCH ERROR: "+e.message); } },
+            openGenModal() { document.getElementById('modal-gen').style.display='flex'; },
+            
+            // FIX 1: UpdateText now saves on *all* nodes (with debounce)
+            updateText(id, val) { 
+                const n = this.data.nodes.find(x => x.id === id); 
+                if(n) { 
+                    n.text = val; 
+                    this.save(); 
+                } 
+            },
+            
+            async runTextGen() { const p = document.getElementById('gen-prompt').value; if (!p) return; if (!this.validateAIConfig()) return; try { const res = await fetch(this.config.url, { method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${this.config.key}`}, body:JSON.stringify({model:this.config.model, messages:[{role:"system",content:"Generate character JSON in Chinese: {name, job, gender, hair, eyes, outfit, weapon, trait}. Ensure all string values are in Chinese."},{role:"user",content:p}]}) }); const d = await res.json(); const content = JSON.parse(d.choices[0].message.content.replace(/```json|```/g,'')); const pid = 'PRJ_'+Date.now(); this.data.projects.push({id:pid, name:content.name||'AI_CHAR'}); this.data.curPid=pid; this.data.nodes = [{id:1, type:'root', x:400, y:300, text:content.name}]; this.data.cables=[]; let i=0; for(let k in content){ if(k!=='name' && CONFIG.tags[k.toUpperCase()]){ const sub=k.toUpperCase(); const cid=Date.now()+i; this.data.nodes.push({id:cid, type:'normal', subtype:sub, x:1000, y:200+(i*80), text:content[k]}); this.data.cables.push({from:1, to:cid}); i++; } } this.save(0); this.render(); this.closeModals(); } catch(e) { alert("AI GENERATION ERROR: "+e.message); } },
+            async aiExpand(nid) { const n = this.data.nodes.find(x=>x.id===nid); if (!this.validateAIConfig()) return; try { const res = await fetch(this.config.url, { method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${this.config.key}`}, body:JSON.stringify({model:this.config.model, messages:[{role:"user",content:`Brainstorm 3 variants in Chinese for "${n.text}". Return JSON Array of strings. All output must be in Chinese.`}]}) }); const d = await res.json(); const arr = JSON.parse(d.choices[0].message.content.replace(/```json|```/g,'')); arr.forEach((t,i)=>{ const cid=this.addNode('normal', n.subtype, n.x+300, n.y+(i*80), t); this.connect(nid, cid); }); this.save(0); } catch(e) { alert("AI EXPAND ERROR: "+e.message); } },
+            
+            openAssistModal(nid) { 
+                this.state.assistNid = nid; 
+                const n = this.data.nodes.find(x => x.id === nid); 
+                if (!n) return; 
+                const type = n.subtype || 'DATA'; 
+                document.getElementById('assist-type-display').innerText = type; 
+                document.getElementById('assist-context-lock').innerText = `SUBJECT: ${type} // CURRENT: ${n.text.substring(0, 20)}...`; 
+                document.getElementById('assist-prompt').value = ''; 
+                document.getElementById('assist-results').innerHTML = `<div style="text-align:center; color:#444; padding:20px;">${this.t('assist_waiting')}</div>`; 
+                document.getElementById('assist-loader').style.width = '0%'; 
+                document.getElementById('modal-assist').style.display = 'flex'; 
+                document.getElementById('assist-prompt').focus(); 
+            },
+            
+            async runAssistGen() { const prompt = document.getElementById('assist-prompt').value; const nid = this.state.assistNid; const n = this.data.nodes.find(x => x.id === nid); if (!prompt || !n) return; if (!this.validateAIConfig()) return; const loader = document.getElementById('assist-loader'); loader.style.width = '50%'; try { const systemPrompt = `You are a sci-fi character database interface. Context Category: "${n.subtype}". Current Value: "${n.text}". User Goal: Provide 3 short, distinct variations or descriptions based on user input. Output Format: JSON Array of strings only. All output must be in Chinese.`; const res = await fetch(this.config.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${this.config.key}` }, body: JSON.stringify({ model: this.config.model, messages: [{ role: "system", content: systemPrompt }, { role: "user", content: prompt }] }) }); const d = await res.json(); let contentStr = d.choices[0].message.content.replace(/```json|```/g, '').trim(); const jsonStart = contentStr.indexOf('['); const jsonEnd = contentStr.lastIndexOf(']'); if(jsonStart !== -1 && jsonEnd !== -1) contentStr = contentStr.substring(jsonStart, jsonEnd + 1); const options = JSON.parse(contentStr); this.renderAssistResults(options); loader.style.width = '100%'; setTimeout(() => loader.style.width = '0%', 500); } catch (e) { alert("NEURAL LINK FAILURE: " + e.message); loader.style.width = '0%'; } },
+            applyAssistResult(newText) { 
+                const nid = this.state.assistNid; 
+                const n = this.data.nodes.find(x => x.id === nid); 
+                if (n) { 
+                    n.text = newText; 
+                    this.render(); 
+                    this.save(0); // Immediate save after AI operation
+                    this.showToast("DATA OVERWRITTEN // 数据覆写完成"); 
+                    this.closeModals(); 
+                } 
+            },
+            closeModals() { document.querySelectorAll('.modal-mask').forEach(e=>e.style.display='none'); this.state.dragId = null; this.state.pan = false; this.state.pendingAction = null; },
+            showToast(msg) { const t=document.createElement('div'); t.className='toast'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2000); },
+            exportData() { const s="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(this.data.projects)); const a=document.createElement('a'); a.href=s; a.download="DATA.json"; a.click(); },
+            handleImport(input) { const f=input.files[0]; if(f){ const r=new FileReader(); r.onload=e=>{ try{ this.data.projects=JSON.parse(e.target.result); this.renderSidebar(); if(this.data.projects.length) this.switchProject(this.data.projects[0].id); }catch(x){alert("ERR");} }; r.readAsText(f); } input.value=''; },
+            loop() { requestAnimationFrame(()=>this.loop()); },
+
+            render() { this.renderNodes(); this.renderCables(); this.renderSidebar(); this.updateRootTags(); },
+            renderNodes() {
+                const layer = document.getElementById('layer-nodes'); layer.innerHTML='';
+                layer.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.zoom})`;
+                this.data.nodes.forEach(n => {
+                    const el = document.createElement('div');
+                    el.id = `n-${n.id}`; el.className = `node ${n.type} type-${n.subtype||'DATA'}`;
+                    el.style.transform = `translate(${n.x}px, ${n.y}px)`;
+                    el.onmousedown = e => this.handleNodeDown(e, n.id);
+                    el.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); this.showCtx(e, n.id); };
+
+                    if(n.type === 'root') {
+                        const rootId = n.id;
+                        el.innerHTML = `
+                            <div class="card-info-top">
+                                <div class="card-title-group">
+                                    <div class="rank-badge">${this.t('rank_subject')}</div>
+                                    <input class="card-title-input" value="${n.text}" oninput="app.updateText(${rootId}, this.value)" placeholder="${this.t('new_char_name')}">
+                                </div>
+                                <div class="card-id-label">ENTITY_ID: #${String(rootId).slice(-6)}</div>
+                            </div>
+                            <div class="tag-container-wrapper">
+                                <div class="tag-container-label">ASSOCIATED DATA NODES // 关联数据节点</div>
+                                <div class="tag-container" id="root-tags-${rootId}"></div>
+                            </div>
+                        `;
+                    } else {
+                        const tagKey = n.subtype || 'DATA';
+                        const labelMap = { 'HAIR': ['HAIR', '发型'], 'WEAPON': ['WEAPON', '武器'], 'OUTFIT': ['OUTFIT', '服装'], 'FACTION': ['FACTION', '阵营'], 'DATA': ['DATA', '数据'], 'EYES': ['EYES', '瞳孔'], 'TRAIT': ['TRAIT', '特征'], 'PSYCH': ['PSYCH', '性格'] };
+                        let labelTxt = tagKey;
+                        if (labelMap[tagKey]) { const langIdx = this.config.lang === 'zh' ? 1 : 0; labelTxt = `${labelMap[tagKey][0]} / ${labelMap[tagKey][1]}`; }
+                        el.innerHTML = `<div class="n-head"><span class="n-type">${labelTxt}</span><div class="n-ai-btn" onclick="app.openAssistModal(${n.id})" title="AI REWRITE"><span>◈</span> AI</div><span class="n-id">#${n.id.toString().slice(-4)}</span></div><div class="n-body"><textarea class="n-input" oninput="app.updateText(${n.id}, this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${n.text}</textarea></div>`;
+                        setTimeout(() => { const t = el.querySelector('textarea'); if(t) { t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } }, 0);
+                    }
+                    layer.appendChild(el);
+                });
+            },
+            renderCables() {
+                const layer = document.getElementById('layer-cables'); layer.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.zoom})`;
+                let svg = `<svg width="100%" height="100%" style="overflow:visible;"><defs><marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="3" class="cable-connector"/></marker></defs>`;
+                this.data.cables.forEach(c => { const n1 = this.data.nodes.find(n=>n.id===c.from); const n2 = this.data.nodes.find(n=>n.id===c.to); if(n1&&n2) { const x1 = n1.x + (n1.type==='root'?480:260), y1 = n1.y + (n1.type==='root'?170:40); const x2 = n2.x, y2 = n2.y + 40; const mx = (x1+x2)/2; svg += `<path class="cable-line" d="M ${x1} ${y1} L ${mx} ${y1} L ${mx} ${y2} L ${x2} ${y2}" marker-end="url(#dot)"/>`; } });
+                layer.innerHTML = svg+'</svg>';
+            },
+            renderSidebar() {
+                const list = document.getElementById('project-list-dynamic'); list.innerHTML='';
+                const isCollapsed = this.view.isCollapsed;
+                
+                this.data.projects.forEach((p, index) => {
+                    const idxStr = String(index + 1).padStart(2, '0');
+                    const isActive = p.id===this.data.curPid;
+                    const d = document.createElement('div'); d.className = `proj-item ${isActive?'active':''}`;
+                    d.onclick = (e) => { e.stopPropagation(); this.switchProject(p.id); };
+                    
+                    const iconSvg = isActive 
+                        ? `<svg viewBox="0 0 24 24"><path d="M10 13l2.5 2.5 4-4m-12 1.5a9 9 0 1018 0 9 9 0 10-18 0z"/></svg>`
+                        : `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>`;
+                    
+                    let deleteButtonHTML = '';
+                    if (!isActive) { // Only allow deleting non-active projects from the list
+                         deleteButtonHTML = `<span style="cursor:pointer; color:#FF3D00; font-weight:900; margin-left:10px;" onclick="event.stopPropagation(); app.switchProject('${p.id}'); app.requestDeleteProject();">❌</span>`;
+                    } else if (!isCollapsed) {
+                        // If active and expanded, show the delete option (which triggers modal)
+                         deleteButtonHTML = `<span style="cursor:pointer; color:#FF3D00; font-weight:900; margin-left:10px;" onclick="event.stopPropagation(); app.requestDeleteProject();">❌</span>`;
+                    }
+                    
+                    let subTextContent = '';
+                    if (!isCollapsed) {
+                        subTextContent = `${idxStr} / ${this.t('btn_delete').replace('DELETE PROJECT', '删除当前项目')} ${deleteButtonHTML}`;
+                    } else if (isActive) {
+                        // In collapsed mode, show the number if active
+                         subTextContent = `${idxStr}`;
+                    }
+                        
+                    d.innerHTML = `
+                        <div class="proj-icon">${iconSvg}</div>
+                        <div class="proj-info">
+                            <div class="proj-name">${p.name}</div>
+                            ${subTextContent ? `<div class="proj-sub">${subTextContent}</div>` : ''}
+                        </div>
+                    `;
+                    list.appendChild(d);
+                });
+            },
+            updateRootTags() {
+                const root = this.data.nodes.find(n=>n.type==='root'); if(!root) return;
+                const con = document.getElementById(`root-tags-${root.id}`); if(!con) return;
+                const kids = this.data.cables.filter(c=>c.from===root.id).map(c=>this.data.nodes.find(n=>n.id===c.to));
+                const langIdx = this.config.lang === 'zh' ? 1 : 0;
+                const labelMap = { 'HAIR': ['HAIR', '发型'], 'WEAPON': ['WEAPON', '武器'], 'OUTFIT': ['OUTFIT', '服装'], 'EYES': ['EYES', '瞳孔'], 'TRAIT': ['TRAIT', '特征'], 'FACTION': ['FACTION', '阵营'], 'DATA': ['DATA', '数据'], 'PSYCH': ['PSYCH', '性格'] };
+                
+                con.innerHTML = kids.map(k => { 
+                    const tagKey = k.subtype || 'DATA'; 
+                    const label = labelMap[tagKey] ? (this.config.lang === 'zh' ? labelMap[tagKey][1] : labelMap[tagKey][0]) : tagKey; 
+                    
+                    const nodeColor = (() => {
+                        const tempEl = document.createElement('div');
+                        tempEl.className = `type-${tagKey}`;
+                        document.body.appendChild(tempEl);
+                        const color = getComputedStyle(tempEl).getPropertyValue('--node-color').trim() || 'var(--ef-accent-yellow)';
+                        tempEl.remove();
+                        return color;
+                    })();
+
+                    return `<div class="ak-tag">
+                                <span class="tag-label" style="color: ${nodeColor};">${label}</span> 
+                                ${k.text}
+                            </div>`; 
+                }).join('');
+            },
+
+            addNode(type, subtype, x, y, txt='New Data') { const id = Date.now(); this.data.nodes.push({ id, type, subtype, x, y, text: txt }); this.save(); this.render(); return id; },
+            deleteNode(id) { if(!confirm('Delete node?')) return; this.data.nodes = this.data.nodes.filter(n=>n.id!==id); this.data.cables = this.data.cables.filter(c=>c.from!==id && c.to!==id); this.save(0); this.render(); },
+            startConnect(id) { this.state.connectSrc = id; this.showToast(this.t('toast_select_target')); },
+            finishConnect(id) { if(this.state.connectSrc && this.state.connectSrc!==id) { this.data.cables.push({from:this.state.connectSrc, to:id}); this.state.connectSrc=null; this.save(); this.render(); this.vibrate(100); } },
+            connect(n1, n2) { this.data.cables.push({from:n1, to:n2}); this.save(); },
+            spawnChild(pid, type) { const p = this.data.nodes.find(n=>n.id===pid); const cid = this.addNode('normal', type, p.x+300, p.y+50, '...'); this.connect(pid, cid); this.render(); this.save(0); },
+
+            setupEvents() {
+                const s = document.getElementById('stage');
+                window.addEventListener('dragstart', (e) => e.preventDefault());
+                
+                s.onmousedown = e => { if(e.button===0 && !e.target.closest('.node')) { e.preventDefault(); this.state.pan=true; this.state.lx=e.clientX; this.state.ly=e.clientY; document.getElementById('ctx-menu').style.display='none'; } };
+                window.addEventListener('mousemove', e => this.handleMouseMove(e));
+                window.addEventListener('mouseup', e => this.handleMouseUp(e));
+                s.oncontextmenu = e => { e.preventDefault(); if(!e.target.closest('.node')) this.showGlobalCtx(e); };
+
+                s.addEventListener('touchstart', e => this.handleTouchStart(e));
+                window.addEventListener('touchmove', e => this.handleTouchMove(e), { passive: false });
+                window.addEventListener('touchend', e => this.handleTouchEnd(e));
+                
+                s.onwheel = e => { e.preventDefault(); const newZoom = this.view.zoom - e.deltaY * 0.001; this.view.zoom = Math.max(0.1, Math.min(newZoom, 5)); this.render(); };
+                
+                const endDrag = () => { 
+                    if(this.state.dragId) this.save(0); 
+                    this.state.pan = false; 
+                    this.state.dragId = null; 
+                };
+                window.addEventListener('blur', endDrag); 
+                window.addEventListener('mouseleave', endDrag);
+                
+                // FIX 2: Save on exit/close
+                window.onbeforeunload = () => {
+                    this.save(0); // Force immediate save before unload
+                };
+            },
+            
+            getMidpoint(p1, p2) { return { x: (p1.clientX + p2.clientX) / 2, y: (p1.clientY + p2.clientY) / 2 }; },
+            getDistance(p1, p2) { return Math.sqrt(Math.pow(p2.clientX - p1.clientX, 2) + Math.pow(p2.clientY - p1.clientY, 2)); },
+
+            handleNodeDown(e, id) { 
+                if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.closest('.n-ai-btn') || e.target.closest('.tag-container') || e.target.closest('.assist-item') || e.target.closest('.btn')) { return; }
+                if(this.state.connectSrc) { this.finishConnect(id); return; } 
+                if (e.target.className !== 'n-input') e.preventDefault();
+                e.stopPropagation(); 
+                this.state.dragId = id; this.state.lx = e.clientX; this.state.ly = e.clientY; document.getElementById('ctx-menu').style.display='none'; 
+            },
+            
+            handleTouchStart(e) {
+                if (this.view.isMobile && this.view.isSidebarOpen) return;
+                e.stopPropagation();
+                
+                this.state.touch.pointers = Array.from(e.touches);
+                
+                if (e.touches.length === 1) {
+                    const t = e.touches[0];
+                    if (t.target.closest('.node')) {
+                        this.handleNodeDown(e, t.target.closest('.node').id.replace('n-',''));
+                    } else if (!t.target.closest('.node') && !t.target.closest('.modal-mask')) {
+                        this.state.pan = true;
+                        this.state.lx = t.clientX;
+                        this.state.ly = t.clientY;
+                        document.getElementById('ctx-menu').style.display = 'none';
+                    }
+                } else if (e.touches.length === 2) {
+                    this.state.pan = false;
+                    this.state.dragId = null;
+                    this.state.touch.startDist = this.getDistance(e.touches[0], e.touches[1]);
+                    this.state.touch.lastScale = this.view.zoom;
+                    document.getElementById('ctx-menu').style.display = 'none';
+                }
+            },
+            
+            handleTouchMove(e) {
+                if (this.view.isMobile && this.view.isSidebarOpen) return;
+                e.preventDefault(); 
+                e.stopPropagation();
+
+                const touches = Array.from(e.touches);
+                
+                if (this.state.dragId && touches.length === 1) {
+                    const t = touches[0];
+                    const n = this.data.nodes.find(x => x.id == this.state.dragId);
+                    if(n){ 
+                        n.x += (t.clientX - this.state.lx) / this.view.zoom; 
+                        n.y += (t.clientY - this.state.ly) / this.view.zoom; 
+                        this.state.lx = t.clientX; 
+                        this.state.ly = t.clientY; 
+                        this.render(); 
+                    }
+                } else if (this.state.pan && touches.length === 1) {
+                    const t = touches[0];
+                    this.view.x += t.clientX - this.state.lx; 
+                    this.view.y += t.clientY - this.state.ly; 
+                    this.state.lx = t.clientX; 
+                    this.state.ly = t.clientY; 
+                    this.render();
+                } else if (touches.length === 2 && this.state.touch.startDist > 0) {
+                    const newDist = this.getDistance(touches[0], touches[1]);
+                    const scale = newDist / this.state.touch.startDist;
+                    const newZoom = this.state.touch.lastScale * scale;
+                    this.view.zoom = Math.max(0.1, Math.min(newZoom, 5));
+                    this.render();
+                }
+            },
+            
+            handleTouchEnd(e) {
+                const remainingTouches = Array.from(e.touches);
+                this.state.touch.pointers = remainingTouches;
+
+                if (remainingTouches.length < 2) {
+                    this.state.touch.startDist = -1;
+                }
+                
+                if (remainingTouches.length === 0) {
+                    this.state.pan = false;
+                    if(this.state.dragId) {
+                        this.save(0); 
+                        this.vibrate(20); 
+                    }
+                    this.state.dragId = null;
+                }
+            },
+
+            handleMouseMove(e) {
+                if (e.buttons === 0 && (this.state.dragId || this.state.pan)) { this.state.dragId = null; this.state.pan = false; }
+                if(this.state.pan) { this.view.x += e.clientX - this.state.lx; this.view.y += e.clientY - this.state.ly; this.state.lx = e.clientX; this.state.ly = e.clientY; this.render(); }
+                if(this.state.dragId) { const n = this.data.nodes.find(x => x.id === this.state.dragId); if(n){ n.x += (e.clientX - this.state.lx) / this.view.zoom; n.y += (e.clientY - this.state.ly) / this.view.zoom; this.state.lx = e.clientX; this.state.ly = e.clientY; this.render(); } } 
+            },
+            
+            handleMouseUp() {
+                if(this.state.dragId) {
+                    this.save(0);
+                    this.vibrate(20);
+                }
+                this.state.pan = false; 
+                this.state.dragId = null; 
+            },
+
+            showCtx(e, nid) { 
+                const m=document.getElementById('ctx-menu'); m.style.display='block'; m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; 
+                let html = ''; const langIdx = this.config.lang === 'zh' ? 1 : 0; 
+                const tagLabels = { 'HAIR': ['HAIR', '发型'], 'WEAPON': ['WEAPON', '武器'], 'OUTFIT': ['OUTFIT', '服装'], 'EYES': ['EYES', '瞳孔'], 'TRAIT': ['TRAIT', '特征'], 'FACTION': ['FACTION', '阵营'], 'DATA': ['DATA', '数据'], 'PSYCH': ['PSYCH', '性格'] }; 
+                for(let k in CONFIG.tags) { const label = tagLabels[k] ? tagLabels[k][langIdx] : k; html += `<div class="ctx-item" onclick="app.spawnChild(${nid}, '${k}')"><span>+ ${k}</span> <span class="ctx-sub">${label}</span></div>`; } 
+                html += `<div style="height:2px;background:var(--ef-border-heavy);margin:8px 0"></div>
+                         <div class="ctx-item" style="color:#0288D1" onclick="app.startConnect(${nid})">${this.t('ctx_connect')}</div>
+                         <div class="ctx-item" style="color:var(--ef-accent-yellow)" onclick="app.aiExpand(${nid})">${this.t('ctx_expand')}</div>
+                         <div class="ctx-item" style="color:#D32F2F" onclick="app.deleteNode(${nid})">${this.t('ctx_delete')}</div>`; 
+                m.innerHTML = html; 
+                setTimeout(()=>window.addEventListener('click', ()=>m.style.display='none', {once:true}), 10); 
+            },
+            showGlobalCtx(e) { const m=document.getElementById('ctx-menu'); m.style.display='block'; m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; const realX = (e.clientX - app.view.x) / app.view.zoom; const realY = (e.clientY - app.view.y) / app.view.zoom; m.innerHTML = `<div class="ctx-item" onclick="app.addNode('normal','DATA',${realX},${realY})"><b>${this.t('ctx_add_node')}</b></div>`; setTimeout(()=>window.addEventListener('click', ()=>m.style.display='none', {once:true}), 10); }
+        };
+
+        window.app = app;
+        app.init();
+    </script>
+</body>
+</html>
